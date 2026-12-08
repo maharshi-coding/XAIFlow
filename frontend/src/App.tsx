@@ -19,6 +19,19 @@ const Settings = lazy(() => import('./pages/Settings'));
 const ModelDetail = lazy(() =>
   import('./pages/Models').then((module) => ({ default: module.ModelDetail })),
 );
+const NetOverview = lazy(() => import('./pages/net/NetOverview'));
+const Captures = lazy(() => import('./pages/net/Captures'));
+const PacketInspector = lazy(() => import('./pages/net/PacketInspector'));
+const ProtocolAnalyzer = lazy(() => import('./pages/net/ProtocolAnalyzer'));
+const NetStudio = lazy(() => import('./pages/net/NetStudio'));
+const Topologies = lazy(() => import('./pages/net/Topologies'));
+const Subnetting = lazy(() => import('./pages/net/Subnetting'));
+const ExperimentLab = lazy(() => import('./pages/net/ExperimentLab'));
+const NetIntelligence = lazy(() => import('./pages/net/NetIntelligence'));
+const NetReports = lazy(() => import('./pages/net/NetReports'));
+const DcnLab = lazy(() => import('./pages/net/DcnLab'));
+const ReliableTransmission = lazy(() => import('./pages/net/ReliableTransmission'));
+const LiveMonitoring = lazy(() => import('./pages/net/LiveMonitoring'));
 
 export default function App() {
   return (
@@ -39,6 +52,19 @@ export default function App() {
           <Route path="alerts" element={<Alerts />} />
           <Route path="backups" element={<Backups />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="net" element={<NetOverview />} />
+          <Route path="net/captures" element={<Captures />} />
+          <Route path="net/inspector" element={<PacketInspector />} />
+          <Route path="net/protocols" element={<ProtocolAnalyzer />} />
+          <Route path="net/studio" element={<NetStudio />} />
+          <Route path="net/topologies" element={<Topologies />} />
+          <Route path="net/subnetting" element={<Subnetting />} />
+          <Route path="net/lab" element={<ExperimentLab />} />
+          <Route path="net/dcn" element={<DcnLab />} />
+          <Route path="net/reliable" element={<ReliableTransmission />} />
+          <Route path="net/monitoring" element={<LiveMonitoring />} />
+          <Route path="net/intelligence" element={<NetIntelligence />} />
+          <Route path="net/reports" element={<NetReports />} />
           <Route
             path="*"
             element={

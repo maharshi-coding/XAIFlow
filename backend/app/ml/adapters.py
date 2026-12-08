@@ -9,6 +9,7 @@ import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.preprocessing import LabelEncoder
 
 _TORCH_LOCK = RLock()
@@ -78,6 +79,8 @@ class SklearnModelAdapter(ModelAdapter):
             self.estimator = LogisticRegression(**parameters)
         elif model_type == "random_forest":
             self.estimator = RandomForestClassifier(**parameters, n_jobs=1)
+        elif model_type == "decision_tree":
+            self.estimator = DecisionTreeClassifier(**parameters)
         else:
             raise ValueError(f"Unsupported scikit-learn model: {model_type}")
 

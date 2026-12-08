@@ -29,6 +29,9 @@ from app.models.entities import (
     Metric,
     ModelVersion,
     MonitoringMetric,
+    NetworkCapture,
+    NetworkExperiment,
+    NetworkTopology,
     NodeRun,
     Pipeline,
     PipelineRun,
@@ -53,6 +56,10 @@ TABLES = [
     PredictionLog,
     MonitoringMetric,
     Alert,
+    # XAIFlow Net tables (only reference projects; .pcap/report files live under the project root).
+    NetworkCapture,
+    NetworkTopology,
+    NetworkExperiment,
 ]
 TABLE_BY_NAME = {model.__tablename__: model for model in TABLES}
 

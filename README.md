@@ -8,6 +8,16 @@ To work on another computer, follow the [clone, setup, and sync guide](docs/cros
 
 The React Flow editor persists a backend-neutral DAG. A background executor validates it, fits training-only preprocessing, trains a model, evaluates held-out data, generates actual SHAP or LIME attributions, and records node progress, logs, metrics, and artifacts. Registered versions can serve predictions using their saved transforms. Prediction traffic feeds monitoring and threshold alerts. Signed project backups recover metadata and model artifacts into a separate project.
 
+## XAIFlow Net — network intelligence workspace
+
+A second workspace, **XAIFlow Net**, adds visual, explainable network communication analysis on the same engine: a dependency-free pcap/pcapng decoder, bidirectional flow extraction with per-feature provenance, deterministic performance metrics (that report unavailable values honestly rather than fabricating them), a topology designer with subnetting and Dijkstra routing, and a cross-platform TCP/UDP experiment lab (real loopback-socket measurements by default, with a capability-detected WSL2/Docker `netem`+`iperf3` backend). Network flow datasets feed the existing ML/XAI engine for explainable condition classification. Switch workspaces with the **XAIFlow ML / XAIFlow Net** toggle in the sidebar. It also includes a Data Communications Laboratory (Shannon/Nyquist/CRC, ARQ, TCP congestion control), real WSL2 `netem`+`iperf3` experiments, authorized WSL live capture, integrated network ML + SHAP, and academic PDF reports. Seed the full demo against a running server:
+
+```bash
+python scripts/net_demo.py          # XAIFlow Net — DCN Research Laboratory
+```
+
+See the [XAIFlow Net guide](docs/xaiflow-net.md), the authoritative [spec](docs/XAIFLOW_NET_SPEC.md), the [acceptance checklist](docs/XAIFLOW_NET_ACCEPTANCE.md), and the [packet-parser validation report](docs/validation/packet-parser-validation.md).
+
 ## Start with Docker
 
 Requires Docker Engine with Compose. From this directory:

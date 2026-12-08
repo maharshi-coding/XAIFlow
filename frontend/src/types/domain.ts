@@ -299,3 +299,205 @@ export interface Overview {
   model_performance?: RegisteredModel[];
   deployments?: Deployment[];
 }
+
+// ---------------------------------------------------------------- XAIFlow Net
+export interface CapabilityInfo {
+  available: boolean;
+  note?: string;
+  distro?: string | null;
+}
+export interface Capabilities {
+  capabilities: Record<string, CapabilityInfo>;
+  providers: Record<string, boolean>;
+}
+export interface CaptureSummary {
+  packet_count: number;
+  protocol_distribution: Record<string, number>;
+  transport_distribution: Record<string, number>;
+  total_bytes: number;
+  capture_duration: number;
+  average_packet_size?: number;
+  endpoints: { address: string; packets: number }[];
+  conversations: number;
+  format?: string;
+  synthetic?: boolean;
+  scenario?: string;
+}
+export interface NetCapture {
+  id: string;
+  project_id: string;
+  name: string;
+  source: string;
+  label?: string | null;
+  format: string;
+  packet_count: number;
+  size_bytes: number;
+  summary: CaptureSummary;
+  created_at: string;
+}
+export interface PacketLayer {
+  protocol: string;
+  fields: Record<string, JsonValue>;
+}
+export interface DecodedPacket {
+  number: number;
+  timestamp: number;
+  time_relative: number;
+  length: number;
+  captured_length: number;
+  protocol: string;
+  transport?: string | null;
+  source?: string | null;
+  destination?: string | null;
+  src_port?: number | null;
+  dst_port?: number | null;
+  info: string;
+  tcp_flags?: Record<string, boolean>;
+  layers: PacketLayer[];
+}
+export interface PacketPage {
+  total: number;
+  offset: number;
+  limit: number;
+  summary: CaptureSummary;
+  packets: DecodedPacket[];
+}
+export interface Evidence {
+  value: number | null;
+  provenance: string;
+  provenance_label: string;
+  unit: string;
+  method: string;
+  note: string;
+}
+export interface Flow {
+  index: number;
+  src_ip: string;
+  src_port: number;
+  dst_ip: string;
+  dst_port: number;
+  transport: string;
+  protocol: string;
+  packet_count: number;
+  start_time: number;
+  end_time: number;
+  features: Record<string, number | null>;
+  evidence: Record<string, Evidence>;
+}
+export interface FlowResponse {
+  capture_id: string;
+  flow_count: number;
+  flows: Flow[];
+}
+export interface PerformanceReport {
+  packet_count: number;
+  flow_count: number;
+  total_bytes: number;
+  duration: number;
+  metrics: Record<string, Evidence>;
+  throughput_timeline: { t: number; bytes: number; bits_per_second: number }[];
+}
+export interface NetInterface {
+  name?: string;
+  ip?: string;
+  prefix?: number;
+  gateway?: string;
+}
+export interface NetDevice {
+  id: string;
+  name: string;
+  type: string;
+  interfaces: NetInterface[];
+}
+export interface NetLink {
+  id: string;
+  source: string;
+  target: string;
+  delay_ms: number;
+  bandwidth_mbps: number;
+  loss_pct: number;
+  queue?: number;
+  up: boolean;
+}
+export interface TopologyDef {
+  devices: NetDevice[];
+  links: NetLink[];
+}
+export interface TopologyValidation {
+  valid: boolean;
+  errors: { ref?: string; code: string; message: string }[];
+  warnings: { ref?: string; code: string; message: string }[];
+}
+export interface Topology {
+  id: string;
+  project_id: string;
+  name: string;
+  description: string;
+  definition: TopologyDef;
+  validation: TopologyValidation;
+  created_at: string;
+}
+export interface RouteResult {
+  reachable: boolean;
+  path?: string[];
+  hops?: number;
+  total_delay_ms?: number | null;
+  reason?: string;
+}
+export interface LinkFailureResult {
+  link_id: string;
+  before: RouteResult;
+  after: RouteResult;
+  path_changed: boolean;
+  still_reachable: boolean;
+  note: string;
+}
+export interface SubnetResult {
+  cidr: string;
+  network_address: string;
+  broadcast_address?: string;
+  netmask?: string;
+  prefix_length: number;
+  total_addresses: number;
+  usable_hosts?: number;
+  first_usable?: string | null;
+  last_usable?: string | null;
+}
+export interface VlsmResult {
+  base: string;
+  allocations: (SubnetResult & { name: string; required_hosts: number })[];
+}
+export interface StatSummary {
+  mean: number;
+  median: number;
+  std: number;
+  min: number;
+  max: number;
+  n: number;
+  ci95?: [number, number];
+  ci_note?: string;
+}
+export interface ExperimentTrial {
+  provider: string;
+  protocol: string;
+  configured: Record<string, JsonValue>;
+  measured: Record<string, number | null>;
+  note?: string;
+  error?: string | null;
+}
+export interface NetExperiment {
+  id: string;
+  project_id: string;
+  name: string;
+  protocol: string;
+  provider: string;
+  config: Record<string, JsonValue>;
+  trials: ExperimentTrial[];
+  statistics: Record<string, StatSummary>;
+  created_at: string;
+}
+export interface ExperimentComparison {
+  labels: string[];
+  configs: Record<string, JsonValue>[];
+  rows: { metric: string; values: (number | null)[] }[];
+}

@@ -48,6 +48,7 @@ class Pipeline(ProjectRecord, Base):
     description: Mapped[str] = mapped_column(Text, default="")
     definition: Mapped[dict] = mapped_column(JSON)
     version: Mapped[int] = mapped_column(Integer, default=1)
+    workspace: Mapped[str] = mapped_column(String(10), default="ml", index=True)
 
 
 class PipelineRun(ProjectRecord, Base):
@@ -59,6 +60,7 @@ class PipelineRun(ProjectRecord, Base):
         ForeignKey("datasets.id", ondelete="SET NULL"), index=True, nullable=True
     )
     status: Mapped[str] = mapped_column(String(20), default="queued", index=True)
+    workspace: Mapped[str] = mapped_column(String(10), default="ml", index=True)
     definition: Mapped[dict] = mapped_column(JSON)
     pipeline_name: Mapped[str] = mapped_column(String(160), default="")
     pipeline_version: Mapped[int] = mapped_column(Integer, default=1)
@@ -202,3 +204,42 @@ class Backup(ProjectRecord, Base):
     checksum: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int] = mapped_column(Integer)
     summary: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+# ----------------------------------------------------------------------------
+# XAIFlow Net — networking metadata (captures, topologies, experiments).
+# Large binary captures live in artifact storage; only metadata lives here.
+# ----------------------------------------------------------------------------
+
+
+class NetworkCapture(ProjectRecord, Base):
+    __tablename__ = "network_captures"
+    name: Mapped[str] = mapped_column(String(255))
+    path: Mapped[str] = mapped_column(Text)
+    checksum: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    format: Mapped[str] = mapped_column(String(16), default="pcap")
+    source: Mapped[str] = mapped_column(String(20), default="upload")  # upload | synthetic
+    label: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    packet_count: Mapped[int] = mapped_column(Integer, default=0)
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class NetworkTopology(ProjectRecord, Base):
+    __tablename__ = "network_topologies"
+    name: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str] = mapped_column(Text, default="")
+    definition: Mapped[dict] = mapped_column(JSON, default=dict)
+    validation: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class NetworkExperiment(ProjectRecord, Base):
+    __tablename__ = "network_experiments"
+    name: Mapped[str] = mapped_column(String(160))
+    protocol: Mapped[str] = mapped_column(String(10), default="tcp")
+    provider: Mapped[str] = mapped_column(String(20), default="software")
+    label: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="completed", index=True)
+    config: Mapped[dict] = mapped_column(JSON, default=dict)
+    trials: Mapped[list] = mapped_column(JSON, default=list)
+    statistics: Mapped[dict] = mapped_column(JSON, default=dict)

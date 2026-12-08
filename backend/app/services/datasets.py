@@ -91,6 +91,34 @@ def upload_dataset(session: Session, project_id: str, filename: str, content: by
     return detail(dataset, frame)
 
 
+def create_dataset_from_frame(session: Session, project_id: str, name: str, frame: pd.DataFrame, target: str | None):
+    """Persist an in-memory DataFrame as a first-class Dataset (net -> ML bridge)."""
+    get_record(session, Project, project_id)
+    if frame.empty or not len(frame.columns):
+        raise api_error(422, "EMPTY_DATASET", "The generated dataset has no rows or columns.")
+    if target and target not in frame.columns:
+        raise api_error(422, "INVALID_TARGET", "Target column does not exist in the generated dataset.")
+    dataset_id = str(uuid4())
+    key = f"projects/{project_id}/datasets/{dataset_id}.csv"
+    storage.put(key, frame.to_csv(index=False).encode("utf-8"))
+    columns, statistics = summarize(frame, target)
+    dataset = Dataset(
+        id=dataset_id,
+        project_id=project_id,
+        name=str(name)[:255],
+        path=key,
+        checksum=storage.checksum(key),
+        target_column=target,
+        row_count=len(frame),
+        column_count=len(frame.columns),
+        columns=columns,
+        statistics=statistics,
+    )
+    session.add(dataset)
+    session.commit()
+    return dataset
+
+
 def detail(dataset: Dataset, frame=None):
     frame = read_dataset(dataset) if frame is None else frame
     return {**serialize(dataset, exclude=("path",)), "preview": json_frame(frame.head(25))}

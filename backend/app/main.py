@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
-from app.api import backups, datasets, deployments, models, monitoring, pipelines, projects, runs, system
+from app.api import backups, datasets, deployments, models, monitoring, net, pipelines, projects, runs, system
 from app.core.config import settings
 from app.services.execution import recover_interrupted_runs
 
@@ -46,6 +46,7 @@ for router in (
     deployments.router,
     monitoring.router,
     backups.router,
+    net.router,
     system.router,
 ):
     app.include_router(router, prefix="/api/v1")
