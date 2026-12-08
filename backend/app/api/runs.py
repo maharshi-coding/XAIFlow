@@ -1,6 +1,7 @@
 import math
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import api_error
@@ -8,16 +9,23 @@ from app.db.session import get_db
 from app.models.entities import Pipeline, PipelineRun
 from app.schemas.requests import RegisterRequest
 from app.schemas.responses import ModelOut, RunOut
-from app.services.common import get_record, list_records, serialize
+from app.services.common import get_record, serialize
 from app.services.execution import create_run, run_detail
 from app.services.registry import register_model
 
 router = APIRouter(prefix="/runs", tags=["Experiments"])
 
 
+def _runs_for(db: Session, project_id: str | None, workspace: str):
+    query = select(PipelineRun).where(PipelineRun.workspace == workspace)
+    if project_id:
+        query = query.where(PipelineRun.project_id == project_id)
+    return db.scalars(query.order_by(PipelineRun.created_at.desc()).limit(200)).all()
+
+
 @router.get("", response_model=list[RunOut])
 def runs(project_id: str | None = None, db: Session = Depends(get_db)):
-    return [serialize(item) for item in list_records(db, PipelineRun, project_id)]
+    return [serialize(item) for item in _runs_for(db, project_id, "ml")]
 
 
 @router.get("/compare")

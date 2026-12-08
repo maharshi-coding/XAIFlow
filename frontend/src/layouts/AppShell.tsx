@@ -4,22 +4,30 @@ import {
   Activity,
   ArrowUpRight,
   Bell,
+  Binary,
   Blocks,
   Box,
   ChevronDown,
   Database,
+  FileBarChart,
   FlaskConical,
   FolderOpen,
   GitBranch,
+  Layers,
   LayoutDashboard,
   LifeBuoy,
   Menu,
+  Network,
+  Radar,
+  Repeat2,
   Rocket,
   ScanEye,
+  ScanLine,
   Settings2,
   ShieldCheck,
-  X,
+  Waypoints,
   Workflow,
+  X,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
@@ -27,7 +35,7 @@ import { useWorkspace } from '../hooks/useWorkspace';
 import { ScrollProgress } from '../components/motion/ScrollProgress';
 import { useGlobalReveal } from '../components/motion/useGlobalReveal';
 
-const groups = [
+const mlGroups = [
   {
     label: 'Workspace',
     links: [
@@ -55,7 +63,41 @@ const groups = [
     ],
   },
 ];
-const links = groups.flatMap((group) => group.links);
+const netGroups = [
+  {
+    label: 'Network',
+    links: [
+      { path: '/net', label: 'Overview', icon: LayoutDashboard },
+      { path: '/net/captures', label: 'Captures', icon: Database },
+      { path: '/net/inspector', label: 'Packet Inspector', icon: ScanLine },
+      { path: '/net/protocols', label: 'Protocol Analyzer', icon: Radar },
+      { path: '/net/monitoring', label: 'Live Monitoring', icon: Activity },
+    ],
+  },
+  {
+    label: 'Design',
+    links: [
+      { path: '/net/studio', label: 'Workflow Studio', icon: GitBranch },
+      { path: '/net/topologies', label: 'Topology Designer', icon: Waypoints },
+      { path: '/net/subnetting', label: 'Addressing', icon: Network },
+    ],
+  },
+  {
+    label: 'Laboratories',
+    links: [
+      { path: '/net/dcn', label: 'Data Comms Lab', icon: Binary },
+      { path: '/net/reliable', label: 'Reliable Transmission', icon: Repeat2 },
+      { path: '/net/lab', label: 'Experiment Lab', icon: FlaskConical },
+    ],
+  },
+  {
+    label: 'Intelligence',
+    links: [
+      { path: '/net/intelligence', label: 'Network Intelligence', icon: Layers },
+      { path: '/net/reports', label: 'Research Reports', icon: FileBarChart },
+    ],
+  },
+];
 
 export function AppShell() {
   const { projectId, selectProject, projects } = useWorkspace();
@@ -64,6 +106,9 @@ export function AppShell() {
   const sidebar = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const mode: 'ml' | 'net' = location.pathname.startsWith('/net') ? 'net' : 'ml';
+  const groups = mode === 'net' ? netGroups : mlGroups;
+  const links = groups.flatMap((group) => group.links);
   useGlobalReveal(location.pathname);
   const health = useQuery({
     queryKey: ['health'],
@@ -115,7 +160,9 @@ export function AppShell() {
   }, [mobileOpen, narrow]);
   const section =
     links.find((link) =>
-      link.path === '/' ? location.pathname === '/' : location.pathname.startsWith(link.path),
+      link.path === '/' || link.path === '/net'
+        ? location.pathname === link.path
+        : location.pathname.startsWith(link.path),
     )?.label ?? 'Settings';
   const projectName = projects.find((project) => project.id === projectId)?.name;
   return (
@@ -165,6 +212,29 @@ export function AppShell() {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
+        <div className="workspace-switch" role="tablist" aria-label="Workspace">
+          <NavLink
+            to="/"
+            end
+            role="tab"
+            aria-selected={mode === 'ml'}
+            className={() => `workspace-tab ${mode === 'ml' ? 'workspace-tab-active' : ''}`}
+            onClick={() => setMobileOpen(false)}
+          >
+            <Blocks size={16} aria-hidden="true" />
+            XAIFlow ML
+          </NavLink>
+          <NavLink
+            to="/net"
+            role="tab"
+            aria-selected={mode === 'net'}
+            className={() => `workspace-tab ${mode === 'net' ? 'workspace-tab-active' : ''}`}
+            onClick={() => setMobileOpen(false)}
+          >
+            <Network size={16} aria-hidden="true" />
+            XAIFlow Net
+          </NavLink>
+        </div>
         <div className="workspace-picker">
           <span className="nav-label">PROJECT CONTEXT</span>
           <label className="project-picker">
@@ -192,7 +262,7 @@ export function AppShell() {
                 <NavLink
                   key={path}
                   to={path}
-                  end={path === '/'}
+                  end={path === '/' || path === '/net'}
                   className={({ isActive }) => `nav-link ${isActive ? 'nav-active' : ''}`}
                   onClick={() => setMobileOpen(false)}
                 >
@@ -239,7 +309,7 @@ export function AppShell() {
             >
               <Menu size={22} aria-hidden="true" />
             </button>
-            <span>Workspace</span>
+            <span>{mode === 'net' ? 'XAIFlow Net' : 'Workspace'}</span>
             <span className="slash" aria-hidden="true">
               /
             </span>

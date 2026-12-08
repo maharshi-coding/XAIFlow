@@ -1,6 +1,6 @@
 SUPPORTED = {
-    "shap": {"logistic_regression", "random_forest", "pytorch"},
-    "lime": {"logistic_regression", "random_forest", "pytorch"},
+    "shap": {"logistic_regression", "random_forest", "decision_tree", "pytorch"},
+    "lime": {"logistic_regression", "random_forest", "decision_tree", "pytorch"},
 }
 
 

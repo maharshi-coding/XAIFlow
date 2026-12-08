@@ -14,3 +14,5 @@ joblib>=1.4,<2
 torch>=2.6,<3
 shap>=0.47,<1
 lime==0.2.0.1
+networkx>=3.2,<4
+reportlab>=4,<5
